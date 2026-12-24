@@ -70,7 +70,7 @@ export default function ExplorarPage() {
       icon: '🎉',
       title: 'Eventos',
       desc: 'La Velada del Año, Kings League, toreos, collabs masivas y los momentos más importantes de la escena hispana del streaming.',
-      href: '/eventos',
+      href: '/eventos/la-velada-del-ano-7',
       live: true,
       color: C.warn,
       stat: '2 eventos',

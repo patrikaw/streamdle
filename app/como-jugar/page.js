@@ -109,7 +109,7 @@ export default function ComoJugarPage() {
         <div style={{ textAlign: 'center', marginBottom: '40px' }}>
           <h1 style={{ fontSize: '28px', fontWeight: '800', marginBottom: '10px' }}>¿Cómo jugar?</h1>
           <p style={{ color: 'var(--color-text-secondary)', fontSize: '15px' }}>
-            Streamdle tiene 6 modos de juego. Todos se renuevan cada día a las 00:00.
+            Streamdle tiene 7 juegos. Seis se renuevan cada día a las 00:00 y Higherdle se puede jugar sin límite.
           </p>
         </div>
 

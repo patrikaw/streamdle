@@ -14,7 +14,7 @@ const slugDe = (s) => s.display_name.toLowerCase().replace(/\s+/g, '-');
 
 export const metadata = {
   title: 'GTA 6 en español: streamers en vivo y clips | Streamdle',
-  description: 'Qué streamers hispanos juegan GTA 6 ahora en Twitch y sus clips más vistos. Ya disponible desde el 19 de noviembre de 2026: directos, clips y ranking de quién más lo jugó, actualizado cada pocos minutos.',
+  description: 'Qué streamers hispanos juegan GTA 6 ahora, sus clips más vistos y el ranking de quién más lo jugó. Se actualiza cada pocos minutos.',
   alternates: { canonical: `${SITE}/gta-6` },
   openGraph: {
     title: 'GTA 6 en español: streamers en vivo y clips | Streamdle',

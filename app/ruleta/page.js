@@ -6,7 +6,7 @@ const SITE = 'https://streamdle.net';
 
 export const metadata = {
   title: 'Ruleta de streamers: descubrí uno al azar | Streamdle',
-  description: 'Tirá la ruleta y conocé a un streamer hispano de Twitch o Kick al azar: edad, seguidores, categoría y su ficha completa. No se repite ninguno hasta que los veas a todos.',
+  description: 'Tirá la ruleta y conocé a un streamer hispano de Twitch o Kick al azar: edad, seguidores, categoría y ficha completa. No se repite hasta que los veas a todos.',
   alternates: { canonical: `${SITE}/ruleta` },
   openGraph: {
     title: 'Ruleta de streamers: descubrí uno al azar', description: 'Tirá la ruleta y conocé a un streamer hispano al azar.',

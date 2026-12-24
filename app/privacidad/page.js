@@ -11,16 +11,16 @@ export default function PrivacidadPage() {
 
       <main style={{ maxWidth: '720px', margin: '0 auto', padding: '40px 16px 64px' }}>
         <h1 style={{ fontSize: '28px', fontWeight: '800', marginBottom: '8px' }}>Política de Privacidad</h1>
-        <p style={{ color: 'var(--color-text-secondary)', fontSize: '13px', marginBottom: '32px' }}>Última actualización: Mayo 2026</p>
+        <p style={{ color: 'var(--color-text-secondary)', fontSize: '13px', marginBottom: '32px' }}>Última actualización: Diciembre 2026</p>
 
         {[
           {
             title: '1. Información que recopilamos',
-            content: 'Streamdle no recopila datos personales identificables. No requerimos registro ni inicio de sesión. Toda la información del progreso del juego (intentos, rachas, récords) se almacena únicamente en tu navegador mediante localStorage y nunca se envía a nuestros servidores.',
+            content: 'No requerimos registro ni inicio de sesión, y no te pedimos tu nombre ni tu correo para jugar. Toda la información del progreso del juego (intentos, rachas, récords) se almacena únicamente en tu navegador mediante localStorage y nunca se envía a nuestros servidores.',
           },
           {
-            title: '2. Datos de uso',
-            content: 'Podemos utilizar herramientas de analítica anónima (como Google Analytics) para entender cómo se usa el sitio. Estos datos son agregados y no permiten identificar usuarios individuales. Incluyen páginas visitadas, tiempo en el sitio y país de origen.',
+            title: '2. Datos de uso y Google Analytics',
+            content: 'Usamos Google Analytics para entender cómo se usa el sitio. Recopila datos como las páginas visitadas, el tiempo de permanencia, el tipo de dispositivo y navegador, y la ubicación aproximada. Para eso guarda en tu navegador cookies con un identificador que no incluye tu nombre ni tu correo. Google procesa estos datos por nosotros y solo los usamos para obtener estadísticas y mejorar el sitio. Si nos visitás desde el Espacio Económico Europeo, el Reino Unido o Suiza, esas cookies solo se usan si aceptás el mensaje de consentimiento. Podés leer cómo usa Google los datos en https://policies.google.com/technologies/partner-sites.',
           },
           {
             title: '3. Cookies',

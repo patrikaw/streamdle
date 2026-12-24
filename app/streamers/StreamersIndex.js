@@ -53,7 +53,7 @@ const STAT_BY_SORT = {
 };
 
 const PAGE_SIZE = 24;
-const LATAM_CODES = ['AR','MX','PE','CO','CL','SV','PR','VE','UY','GT','DO','FR','NO'];
+const LATAM_CODES = ['AR','MX','PE','CO','CL','SV','PR','VE','UY','GT','DO','CU','FR','NO'];
 
 const fmt = (n) => fmtNum(n, '—');
 
@@ -290,15 +290,9 @@ export default function StreamersIndex({
   useEffect(() => { setPage(1); }, [search, country, sort]);
 
   // Redirigir al cambiar el filtro de país (navega a la URL correcta)
-  function handleCountryChange(code) {
-    const found = ALL_COUNTRIES.find(c => c.code === code);
-    if (!found) return;
-    if (found.slug === '') {
-      window.location.href = '/streamers';
-    } else {
-      window.location.href = `/streamers/${found.slug}`;
-    }
-  }
+  const listaAZ = useMemo(() => STREAMERS
+    .filter(s => country === 'ALL' || (country === 'LATAM' ? LATAM_CODES.includes(s.country) : s.country === country))
+    .sort((a, b) => a.display_name.localeCompare(b.display_name, 'es')), [country]);
 
   const filtered = useMemo(() => {
     let list = [...STREAMERS];
@@ -471,13 +465,15 @@ export default function StreamersIndex({
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
               {ALL_COUNTRIES.map(c => (
-                <button
+                <a
                   key={c.code}
+                  href={c.slug ? `/streamers/${c.slug}` : '/streamers'}
                   className={`filter-pill${country === c.code ? ' active' : ''}`}
-                  onClick={() => handleCountryChange(c.code)}
+                  aria-current={country === c.code ? 'page' : undefined}
+                  style={{ textDecoration: 'none' }}
                 >
                   {c.label}
-                </button>
+                </a>
               ))}
             </div>
             <div style={{ flex: 1 }} />
@@ -615,6 +611,16 @@ export default function StreamersIndex({
           </div>
         )}
 
+        {/* Enlaces a todas las fichas: la paginación solo muestra 24 y Google no llega a las demás */}
+        <details style={{ marginTop: 32, padding: '14px 18px', borderRadius: 'var(--radius-md)', border: '1px solid var(--color-border)', background: 'var(--bg-secondary)' }}>
+          <summary style={{ cursor: 'pointer', fontSize: 14, fontWeight: 700 }}>🔤 {pageTitle}: lista completa de la A a la Z ({listaAZ.length})</summary>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px 14px', marginTop: 12 }}>
+            {listaAZ.map(s => (
+              <a key={s.id} href={`/${s.display_name.toLowerCase().replace(/\s+/g, '-')}`} style={{ fontSize: 13, color: 'var(--color-purple-light)', textDecoration: 'none' }}>{s.display_name}</a>
+            ))}
+          </div>
+        </details>
+
         {/* SEO TEXT */}
         <div style={{
           marginTop: 48, padding: 24, borderRadius: 'var(--radius-md)',
@@ -630,7 +636,7 @@ export default function StreamersIndex({
           <p style={{ fontSize: 13, color: 'var(--color-text-secondary)', lineHeight: 1.7 }}>
             ¿Querés poner a prueba cuánto sabés de tus streamers favoritos? Jugá nuestros{' '}
             <Link href="/" style={{ color: 'var(--color-purple-light)', textDecoration: 'underline' }}>juegos diarios de streamers</Link>:
-            Classic, Avatardle, Emojidle, Categorydle, Chatdle e Higherdle.
+            Classic, Avatardle, Emojidle, Categorydle, Chatdle, Edadle e Higherdle.
           </p>
         </div>
       </main>
