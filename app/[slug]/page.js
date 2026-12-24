@@ -11,7 +11,8 @@ import { hitoDe } from '../../lib/extras-ficha';
 import { CumpleChip, AniversarioChip } from '../components/Cumple';
 import VivoAhora from '../components/VivoAhora';
 import PanelInferior from '../components/PanelInferior';
-import Anuncio, { SLOTS } from '../components/Anuncio';
+import Anuncio from '../components/Anuncio';
+import { SLOTS } from '../../lib/anuncios';
 import { categoryToSlug, getCategoriesWithMinStreamers } from '../../lib/categories';
 import { fmtNum } from '../../lib/formato';
 import { C } from '../../lib/colores';
@@ -71,9 +72,9 @@ function debutYear(iso) {
 function yearsActive(iso) {
   const y = debutYear(iso); return y ? new Date().getFullYear()-y : null;
 }
-function calcAge(by, bm, bd) {
+function calcAge(by, bm, bd, hasta) {
   if (!by) return null;
-  const today = new Date();
+  const today = hasta ? new Date(`${hasta}T12:00:00`) : new Date();
   const age = today.getFullYear() - Number(by);
   if (bm && bd) {
     const hadBirthday = (today.getMonth()+1 > Number(bm)) || (today.getMonth()+1 === Number(bm) && today.getDate() >= Number(bd));
@@ -408,7 +409,7 @@ export default function StreamerPage() {
   const avatarUrl=getAvatarUrl(streamer,avatars);
   const related=useMemo(()=>getRelated(streamer),[streamer.id]);
   const debut=debutYear(streamer.created_at);
-  const age=calcAge(streamer.birth_year, streamer.birth_month, streamer.birth_day);
+  const age=calcAge(streamer.birth_year, streamer.birth_month, streamer.birth_day, streamer.fallecido);
   const isPartner=streamer.broadcaster_type==='partner';
   const twitchUrl=streamer.twitch?`https://twitch.tv/${streamer.twitch}`:null;
   const kickUrl=streamer.kick?`https://kick.com/${streamer.kick}`:null;
@@ -497,7 +498,7 @@ export default function StreamerPage() {
                       <h1 style={{fontSize:'clamp(17px,3vw,24px)',fontWeight:800,margin:0}}>{streamer.display_name}</h1>
                       <VivoAhora twitch={streamer.twitch} kick={streamer.kick}/>
                       {isPartner&&<span style={{background:C.twitch,color:'#fff',fontSize:10,fontWeight:700,padding:'2px 7px',borderRadius:'var(--radius-xs)'}}>PARTNER</span>}
-                      {!streamer.is_active&&<span style={{background:'var(--bg-card)',color:'var(--color-text-secondary)',fontSize:10,fontWeight:700,padding:'2px 7px',borderRadius:'var(--radius-xs)'}}>INACTIVO</span>}
+                      {!streamer.is_active&&!streamer.fallecido&&<span style={{background:'var(--bg-card)',color:'var(--color-text-secondary)',fontSize:10,fontWeight:700,padding:'2px 7px',borderRadius:'var(--radius-xs)'}}>INACTIVO</span>}
                     </div>
                     <div style={{fontSize:12,color:'var(--color-text-secondary)',marginTop:3}}>{flagOf(streamer.country)} {countryName(streamer.country)}</div>
                     <div style={{display:'flex',gap:6,flexWrap:'wrap',marginTop:7}}>
@@ -505,8 +506,9 @@ export default function StreamerPage() {
                       {streamer.kick&&<span style={{fontSize:11,fontWeight:700,padding:'3px 10px',borderRadius:'var(--radius-pill)',background:'color-mix(in srgb, var(--color-kick) 16%, transparent)',color:'var(--color-kick)',border:'1px solid color-mix(in srgb, var(--color-kick) 50%, transparent)'}}>Kick</span>}
                       {debut&&<span className="solo-desktop" title="Año en que se creó su canal de Twitch" style={{fontSize:11,fontWeight:600,padding:'3px 10px',borderRadius:'var(--radius-pill)',background:'var(--bg-card)',color:'var(--color-text-secondary)',border:'1px solid var(--color-border)'}}>📅 En Twitch desde {debut}</span>}
                       {hito&&<span title={hito.title} style={{fontSize:11,fontWeight:700,padding:'3px 10px',borderRadius:'var(--radius-pill)',background:'color-mix(in srgb, var(--color-warn) 18%, transparent)',color:'#fff',border:'1px solid color-mix(in srgb, var(--color-warn) 50%, transparent)'}}>{hito.texto}</span>}
-                      {streamer.birth_month&&streamer.birth_day&&<CumpleChip dia={Number(streamer.birth_day)} mes={Number(streamer.birth_month)} anio={streamer.birth_year?Number(streamer.birth_year):null}/>}
-                      {streamer.created_at?.trim()&&<AniversarioChip creado={streamer.created_at}/>}
+                      {streamer.fallecido&&<span style={{fontSize:11,fontWeight:600,padding:'3px 10px',borderRadius:'var(--radius-pill)',background:'var(--bg-card)',color:'var(--color-text-secondary)',border:'1px solid var(--color-border)'}}>{streamer.birth_year} – {streamer.fallecido.slice(0,4)}</span>}
+                      {!streamer.fallecido&&streamer.birth_month&&streamer.birth_day&&<CumpleChip dia={Number(streamer.birth_day)} mes={Number(streamer.birth_month)} anio={streamer.birth_year?Number(streamer.birth_year):null}/>}
+                      {!streamer.fallecido&&streamer.created_at?.trim()&&<AniversarioChip creado={streamer.created_at}/>}
                     </div>
 
                     {badges.length>0&&<div className="solo-desktop" style={{display:'flex',gap:6,flexWrap:'wrap',marginTop:7}}>{badges.map(b=><a key={b.texto} href={b.href} title={b.title} style={{fontSize:11,fontWeight:700,padding:'3px 10px',borderRadius:'var(--radius-pill)',background:'rgba(74,222,128,0.12)',color:C.okLight,border:'1px solid rgba(74,222,128,0.35)',textDecoration:'none'}}>{b.texto} <span aria-hidden="true" style={{fontSize:10,opacity:0.8}}>↗</span></a>)}</div>}

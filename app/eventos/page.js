@@ -6,5 +6,5 @@ export const metadata = {
 import { redirect } from 'next/navigation';
 
 export default function EventosPage() {
-  redirect('/eventos/la-velada-del-ano-6');
+  redirect('/eventos/la-velada-del-ano-7');
 }

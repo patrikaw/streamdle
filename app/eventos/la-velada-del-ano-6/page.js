@@ -231,6 +231,9 @@ export default async function VeladaPage() {
 
       {/* Resultados */}
       <Resultados />
+      <p style={{ maxWidth: 1000, margin: '0 auto', padding: '0 24px 28px', fontSize: 14, color: 'var(--color-text-secondary)' }}>
+        ¿Y la próxima? <Link href="/eventos/la-velada-del-ano-7" style={{ color: 'var(--color-purple-light)', fontWeight: 700 }}>Todo lo que se sabe de La Velada del Año VII →</Link>
+      </p>
 
       {/* Luchadores con ficha */}
       <section style={{ maxWidth: 1000, margin: '0 auto', padding: '0 24px 72px' }}>

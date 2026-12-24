@@ -37,6 +37,7 @@ const INDEX = (() => {
     tokens: norm(c.name),
   }));
   const events = [
+    { type: 'event', label: 'La Velada del Año VII', sub: 'Ibai Llanos · 2027 · Netflix', href: '/eventos/la-velada-del-ano-7', tokens: norm('la velada del año 7 vii ibai llanos boxeo netflix 2027 combates fecha') },
     { type: 'event', label: 'La Velada del Año VI', sub: 'Ibai Llanos · 25 jul 2026', href: '/eventos/la-velada-del-ano-6', tokens: norm('la velada del año 6 vi ibai llanos boxeo combates peleas') },
   ];
   const communities = [

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { STREAMERS } from '../../data/streamers';
-import Anuncio, { SLOTS } from './Anuncio';
+import Anuncio from './Anuncio';
+import { SLOTS } from '../../lib/anuncios';
 
 const OTROS = [
   ['/classic', '🎯 Streamdle Classic'], ['/chatdle', '💬 Chatdle'], ['/avatardle', '👤 Avatardle'], ['/emojidle', '😂 Emojidle'],

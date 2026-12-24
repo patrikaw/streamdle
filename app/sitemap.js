@@ -108,6 +108,7 @@ export default function sitemap() {
   const estadisticas_gta = estadisticasGta().dias.length >= 3 ? [{ url: `${baseUrl}/gta-6/estadisticas`, lastModified: today, changeFrequency: 'daily', priority: 0.7 }] : [];
 
   const eventos_pages = [
+    { url: `${baseUrl}/eventos/la-velada-del-ano-7`, lastModified: today, changeFrequency: 'weekly', priority: 0.8 },
     { url: `${baseUrl}/eventos/la-velada-del-ano-6`, lastModified: today, changeFrequency: 'weekly', priority: 0.7 },
   ];
 

@@ -73,7 +73,7 @@ export default function ExplorarPage() {
       href: '/eventos',
       live: true,
       color: C.warn,
-      stat: '1 evento',
+      stat: '2 eventos',
     },
     {
       icon: '🏆',

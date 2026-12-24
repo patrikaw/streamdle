@@ -41,10 +41,15 @@ const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto'
 function edadDe(s) {
   const { birth_year: y, birth_month: m, birth_day: d } = s;
   if (!y || !m || !d) return null;
-  const hoy = new Date();
+  const hoy = s.fallecido ? new Date(s.fallecido) : new Date();
   let edad = hoy.getUTCFullYear() - y;
   if (hoy.getUTCMonth() + 1 < m || (hoy.getUTCMonth() + 1 === m && hoy.getUTCDate() < d)) edad--;
   return { edad, fecha: `${d} de ${MESES[m - 1]} de ${y}` };
+}
+
+function fechaFallecido(s) {
+  const [y, m, d] = s.fallecido.split('-').map(Number);
+  return `${d} de ${MESES[m - 1]} de ${y}`;
 }
 
 export async function generateMetadata({ params }) {
@@ -69,7 +74,9 @@ export async function generateMetadata({ params }) {
   const ed = edadDe(s);
   const titleBase = actual(seo?.title) ?? `${s.display_name} — Streamer ${adj} | Streamdle`;
   const title = ed ? `${s.display_name}: edad, fecha de nacimiento y datos | Streamdle` : titleBase;
-  const description = ed
+  const description = ed && s.fallecido
+    ? `${s.display_name} (nació el ${ed.fecha}, falleció el ${fechaFallecido(s)}) fue ${unStreamer(s)} ${adj} con ${fmt(s.total_followers)} seguidores. Su historia y su clip más visto.`
+    : ed
     ? `${s.display_name} tiene ${ed.edad} años (nació el ${ed.fecha}). Streamer ${adj} con ${fmt(s.total_followers)} seguidores. Stats, trivia y clip más visto.`
     : (actual(seo?.description) ?? `${s.display_name} es ${unStreamer(s)} ${adj} con ${fmt(s.total_followers)} seguidores${s.peak_viewers ? ` y un peak de ${fmt(s.peak_viewers)} espectadores` : ''}. Trivia, stats y clip más visto.`);
   const ogTitle = actual(seo?.openGraphTitle) ?? title;
@@ -165,7 +172,7 @@ export default async function Layout({ children, params }) {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
     mainEntity: [
-      { '@type': 'Question', name: `¿Cuántos años tiene ${s.display_name}?`, acceptedAnswer: { '@type': 'Answer', text: `${s.display_name} tiene ${ed.edad} años. Nació el ${ed.fecha}.` } },
+      { '@type': 'Question', name: `¿Cuántos años tiene ${s.display_name}?`, acceptedAnswer: { '@type': 'Answer', text: s.fallecido ? `${s.display_name} falleció el ${fechaFallecido(s)}, a los ${ed.edad} años.` : `${s.display_name} tiene ${ed.edad} años. Nació el ${ed.fecha}.` } },
       { '@type': 'Question', name: `¿Cuándo nació ${s.display_name}?`, acceptedAnswer: { '@type': 'Answer', text: `${s.display_name} nació el ${ed.fecha}.` } },
       ...(s.real_name ? [{ '@type': 'Question', name: `¿Cuál es el nombre real de ${s.display_name}?`, acceptedAnswer: { '@type': 'Answer', text: `El nombre real de ${s.display_name} es ${s.real_name}.` } }] : []),
     ],

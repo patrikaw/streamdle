@@ -10,7 +10,8 @@ import { C } from '../../lib/colores';
 import { VivoLinea, EnVivoAhora, useVivos } from '../components/Vivos';
 import { CumpleHoy } from '../components/Cumple';
 import { LISTAS_NAV } from '../../lib/listas';
-import Anuncio, { SLOTS } from '../components/Anuncio';
+import Anuncio from '../components/Anuncio';
+import { SLOTS } from '../../lib/anuncios';
 
 // ── helpers ───────────────────────────────────────────────────────────────────
 
