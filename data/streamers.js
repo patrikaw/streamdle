@@ -273,7 +273,7 @@ function _dateStr(date) {
 }
 
 function _buildPool(country, filter) {
-  let pool = getStreamersByCountry(country);
+  let pool = getStreamersByCountry(country).filter(s => !s.fallecido);
   if (filter) pool = pool.filter(filter);
   return pool;
 }

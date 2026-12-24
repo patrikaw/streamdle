@@ -37,7 +37,7 @@ const CONSEJOS = {
 // Texto visible bajo cada juego: reglas, consejos, cuántos streamers participan y preguntas frecuentes.
 export default function JuegoSEO({ href, nombre, intro, reglas, preguntas, h1Oculto }) {
   const filtro = POOL[href] || (() => true);
-  const pool = STREAMERS.filter(filtro);
+  const pool = STREAMERS.filter((s) => !s.fallecido && filtro(s));
   const porPais = Object.entries(pool.reduce((a, s) => ({ ...a, [s.country]: (a[s.country] || 0) + 1 }), {}))
     .sort((a, b) => b[1] - a[1]).slice(0, 6).map(([c, n]) => `${PAISES[c] || c} (${n})`);
   const faq = {
