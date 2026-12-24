@@ -137,7 +137,7 @@ export default async function Layout({ children, params }) {
   if (!s) notFound();
 
   const adj = adjDe(s);
-  const description = `${s.display_name}${s.real_name ? ` (${s.real_name})` : ''} es ${unStreamer(s)} ${adj} con ${fmt(s.total_followers)} seguidores.`;
+  const description = `${s.display_name}${s.real_name ? ` (${s.real_name})` : ''} ${s.fallecido ? 'fue' : 'es'} ${unStreamer(s)} ${adj} con ${fmt(s.total_followers)} seguidores.`;
 
   // Construir sameAs con todas las redes disponibles
   const sameAs = [
@@ -162,6 +162,7 @@ export default async function Layout({ children, params }) {
     ...(s.birth_year && s.birth_month && s.birth_day && {
       birthDate: `${s.birth_year}-${String(s.birth_month).padStart(2,'0')}-${String(s.birth_day).padStart(2,'0')}`,
     }),
+    ...(s.fallecido && { deathDate: s.fallecido }),
     ...(s.top_category && {
       knowsAbout: [s.top_category, s.second_category].filter(Boolean),
     }),
