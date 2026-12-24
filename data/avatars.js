@@ -110,6 +110,9 @@ const KICK_AVATARS = {
   'chanty': "https://files.kick.com/images/user/3543430/profile_image/conversion/5b78bcc9-343f-4186-9a88-16586e6c9726-fullsize.webp",
   'samulx': "https://files.kick.com/images/user/1777357/profile_image/conversion/bc68bdcd-7bc0-4de9-a2ad-99cf1bca65b8-fullsize.webp",
   'willito': "https://files.kick.com/images/user/26418138/profile_image/conversion/d326d5c4-f3d7-4259-9337-5b7f257d3a2d-fullsize.webp",
+  'zullyy_cs': "https://files.kick.com/images/user/46736232/profile_image/conversion/2fede953-9548-4a8e-9a78-66d0861bf5c3-fullsize.webp",
+  'milenkanolasco': "https://files.kick.com/images/user/52782073/profile_image/conversion/2f3d8d93-aa72-4bd1-b04a-ca79e3f6f7b0-fullsize.webp",
+  'katycardona': "https://files.kick.com/images/user/109957373/profile_image/conversion/98a2b9f2-a33c-411c-86de-82e19aa012e0-fullsize.webp",
 };
 
 export async function getAvatarsForLogins(logins) {
