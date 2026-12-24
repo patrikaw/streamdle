@@ -2,8 +2,9 @@
 
 import Link from 'next/link';
 import { useState, useEffect, useRef } from 'react';
-import { STREAMERS, COUNTRIES, searchStreamers, getDailyStreamerNoRepeat, getYesterdayStreamer } from '../../data/streamers';
+import { STREAMERS, COUNTRIES, searchStreamers } from '../../data/streamers';
 import { getAvatars, getAvatarUrl } from '../../data/avatars';
+import { useDiaPicks, streamerDeHoy, streamerDeAyer } from '../../lib/picks-dia';
 import { fmtNum } from '../../lib/formato';
 import { C } from '../../lib/colores';
 
@@ -298,6 +299,7 @@ function ShareModal({ won, attempts, target, avatars, country, onClose, onOtherG
 
 export default function EmojidlePage() {
   const [country, setCountry] = useState('ALL');
+  const diaPicks = useDiaPicks(country);
   const [target, setTarget] = useState(null);
   const [guesses, setGuesses] = useState([]);
   const [query, setQuery] = useState('');
@@ -311,13 +313,13 @@ export default function EmojidlePage() {
   const inputRef = useRef(null);
 
   useEffect(() => {
-    getAvatars().then(data => setAvatars(data));
+    getAvatars(STREAMERS).then(data => setAvatars(data));
   }, []);
 
   useEffect(() => {
-    const yday = getYesterdayStreamer(country, 'emojidle', 83, s => !!getStreamEmojis(s));
+    const yday = streamerDeAyer(country, 'emojidle');
     setYesterday(yday);
-  }, [country]);
+  }, [country, diaPicks]);
 
   useEffect(() => {
     const key = getTodayKey(country);
@@ -326,19 +328,19 @@ export default function EmojidlePage() {
       const { guesses: g, won: w, gameOver: go, targetId } = JSON.parse(saved);
       const savedTarget = STREAMERS.find(s => s.id === targetId);
       if (savedTarget) setTarget(savedTarget);
-      else setTarget(getDailyStreamerNoRepeat(country, 'emojidle', 83, s => !!getStreamEmojis(s)));
+      else setTarget(streamerDeHoy(country, 'emojidle'));
       const fullGuesses = g.map(id => STREAMERS.find(s => s.id === id)).filter(Boolean);
       setGuesses(fullGuesses);
       setAlreadyGuessed(g);
       setWon(w);
       setGameOver(go);
     } else {
-      const newTarget = getDailyStreamerNoRepeat(country, 'emojidle', 83, s => !!getStreamEmojis(s));
+      const newTarget = streamerDeHoy(country, 'emojidle');
       setTarget(newTarget);
       setGuesses([]); setWon(false); setGameOver(false);
       setShowModal(false); setAlreadyGuessed([]); setQuery('');
     }
-  }, [country]);
+  }, [country, diaPicks]);
 
   useEffect(() => {
     if (!target || guesses.length === 0) return;

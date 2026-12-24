@@ -1,70 +1,39 @@
 'use client';
 import { useState, useRef, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
-import { STREAMERS } from '../../data/streamers';
-import { getCategoriesWithMinStreamers } from '../../lib/categories';
-import { fmtNum } from '../../lib/formato';
-import { plural } from '../../lib/plural';
+import { norm } from '../../lib/norm';
 
-function norm(s) {
-  return (s || '').toLowerCase()
-    .normalize('NFD').replace(/[̀-ͯ]/g, '')
-    .replace(/[^a-z0-9]/g, ' ').trim();
+
+let indice = null;
+let pedido = null;
+function cargarIndice() {
+  pedido ??= fetch('/api/buscador').then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+    .then((d) => { indice = d; return d; })
+    .catch(() => { pedido = null; return null; });
+  return pedido;
 }
-
-const fmt = (n) => fmtNum(n, '');
-
-const FLAG = {
-  ES:'🇪🇸', AR:'🇦🇷', MX:'🇲🇽', PE:'🇵🇪', CO:'🇨🇴', CL:'🇨🇱',
-  SV:'🇸🇻', PR:'🇵🇷', VE:'🇻🇪', UY:'🇺🇾', GT:'🇬🇹', DO:'🇩🇴',
-  CU:'🇨🇺', FR:'🇫🇷', NO:'🇳🇴',
-};
-
-// Built once at module level — static data, no re-computation on re-renders
-const INDEX = (() => {
-  const streamers = STREAMERS.map(s => ({
-    type: 'streamer',
-    label: s.display_name,
-    sub: `${FLAG[s.country] ?? '🌍'} · ${fmt(s.total_followers)}`,
-    href: `/${s.display_name.toLowerCase().replace(/\s+/g, '-')}`,
-    tokens: norm([s.display_name, s.name, ...(Array.isArray(s.aliases) ? s.aliases : [])].join(' ')),
-  }));
-  const games = getCategoriesWithMinStreamers(7).map(c => ({
-    type: 'game',
-    label: c.name,
-    sub: plural(c.totalCount, 'streamer'),
-    href: `/juegos/${c.slug}`,
-    tokens: norm(c.name),
-  }));
-  const events = [
-    { type: 'event', label: 'La Velada del Año VII', sub: 'Ibai Llanos · 2027 · Netflix', href: '/eventos/la-velada-del-ano-7', tokens: norm('la velada del año 7 vii ibai llanos boxeo netflix 2027 combates fecha') },
-    { type: 'event', label: 'La Velada del Año VI', sub: 'Ibai Llanos · 25 jul 2026', href: '/eventos/la-velada-del-ano-6', tokens: norm('la velada del año 6 vi ibai llanos boxeo combates peleas') },
-  ];
-  const communities = [
-    { type: 'community', label: 'Top Globales', sub: 'Comunidades · Streamers', href: '/comunidades/top-globales', tokens: norm('top globales comunidades streamers') },
-  ];
-  return [...streamers, ...games, ...events, ...communities];
-})();
 
 export default function SearchBar() {
   const [query, setQuery] = useState('');
   const [open, setOpen]   = useState(false);
   const [active, setActive] = useState(-1);
+  const [datos, setDatos] = useState(indice);
+  const pedirIndice = () => { if (!datos) cargarIndice().then((d) => { if (d) setDatos(d); }); };
   const router   = useRouter();
   const wrapRef  = useRef(null);
   const inputRef = useRef(null);
 
   const matches = useMemo(() => {
     const q = norm(query);
-    if (!q) return { streamers: [], games: [], events: [], communities: [] };
-    const all = INDEX.filter(it => it.tokens.includes(q));
+    if (!q || !datos) return { streamers: [], games: [], events: [], communities: [] };
+    const all = datos.filter(it => it.tokens.includes(q));
     return {
       streamers:   all.filter(it => it.type === 'streamer').slice(0, 5),
       games:       all.filter(it => it.type === 'game').slice(0, 4),
       events:      all.filter(it => it.type === 'event').slice(0, 3),
       communities: all.filter(it => it.type === 'community').slice(0, 3),
     };
-  }, [query]);
+  }, [query, datos]);
 
   const flat = [...matches.streamers, ...matches.games, ...matches.events, ...matches.communities];
   const hasResults = flat.length > 0;
@@ -107,8 +76,8 @@ export default function SearchBar() {
         <input
           ref={inputRef}
           value={query}
-          onChange={e => { setQuery(e.target.value); setOpen(true); setActive(-1); }}
-          onFocus={() => { if (query) setOpen(true); }}
+          onChange={e => { pedirIndice(); setQuery(e.target.value); setOpen(true); setActive(-1); }}
+          onFocus={() => { pedirIndice(); if (query) setOpen(true); }}
           onKeyDown={onKey}
           placeholder="Buscar streamer o juego…"
           style={{
@@ -166,7 +135,7 @@ export default function SearchBar() {
                 />
               )}
             </>
-          ) : query.length >= 2 ? (
+          ) : query.length >= 2 && datos ? (
             <div style={{ padding: '14px 12px', fontSize: 13, color: 'var(--color-text-secondary)', textAlign: 'center' }}>
               Sin resultados para <strong style={{ color: '#fff' }}>"{query}"</strong>
             </div>

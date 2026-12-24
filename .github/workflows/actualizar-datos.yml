@@ -45,4 +45,5 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/streamers.js data/historial.json
           git commit -m "Actualización automática de seguidores ($(date +%Y-%m-%d))"
+          git pull --rebase origin main
           git push origin HEAD:main

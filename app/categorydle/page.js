@@ -1,8 +1,9 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-import { STREAMERS, COUNTRIES, getDailyStreamerNoRepeat, getYesterdayStreamer } from '../../data/streamers';
+import { STREAMERS, COUNTRIES, getStreamersByCountry } from '../../data/streamers';
 import { getAvatars, getAvatarUrl } from '../../data/avatars';
+import { useDiaPicks, streamerDeHoy, streamerDeAyer } from '../../lib/picks-dia';
 import { fmtNum } from '../../lib/formato';
 import { C } from '../../lib/colores';
 
@@ -146,6 +147,7 @@ function Countdown() {
 
 export default function CategorydlePage() {
   const [country, setCountry] = useState('ALL');
+  const diaPicks = useDiaPicks(country);
   const [target, setTarget] = useState(null);
   const [categories, setCategories] = useState([]);
   const [guesses, setGuesses] = useState([]);
@@ -161,35 +163,34 @@ export default function CategorydlePage() {
   const inputRef = useRef(null);
 
   useEffect(() => {
-    getAvatars().then(data => setAvatars(data));
+    getAvatars(STREAMERS).then(data => setAvatars(data));
   }, []);
   useEffect(() => {
-    const yday = getYesterdayStreamer(country, 'categorydle', 41, s => s.top_category && s.second_category && s.second_category !== '');
+    const yday = streamerDeAyer(country, 'categorydle');
     setYesterday(yday);
-  }, [country]);
+  }, [country, diaPicks]);
   useEffect(() => {
-    const newPool = country === 'ALL' ? STREAMERS : STREAMERS.filter(s => s.country === country);
-    setCategories(getCategories(newPool));
+    setCategories(getCategories(getStreamersByCountry(country)));
     const key = getTodayKey(country);
     const saved = localStorage.getItem(key);
     if (saved) {
       const { guesses: g, won: w, gameOver: go, topGuessed: tg, secondGuessed: sg, targetId } = JSON.parse(saved);
       const savedTarget = STREAMERS.find(s => s.id === targetId);
       if (savedTarget) setTarget(savedTarget);
-      else setTarget(getDailyStreamerNoRepeat(country, 'categorydle', 41, s => s.top_category && s.second_category && s.second_category !== ''));
+      else setTarget(streamerDeHoy(country, 'categorydle'));
       setGuesses(g);
       setWon(w);
       setGameOver(go);
       setTopGuessed(tg || false);
       setSecondGuessed(sg || false);
     } else {
-      const newTarget = getDailyStreamerNoRepeat(country, 'categorydle', 41, s => s.top_category && s.second_category && s.second_category !== '');
+      const newTarget = streamerDeHoy(country, 'categorydle');
       setTarget(newTarget);
       setGuesses([]); setWon(false); setGameOver(false);
       setShowModal(false); setQuery('');
       setTopGuessed(false); setSecondGuessed(false);
     }
-  }, [country]);
+  }, [country, diaPicks]);
 
   useEffect(() => {
     if (!target || guesses.length === 0) return;

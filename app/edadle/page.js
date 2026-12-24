@@ -2,14 +2,14 @@
 
 import Link from 'next/link';
 import { useState, useEffect } from 'react';
-import { STREAMERS, COUNTRIES, getDailyStreamerNoRepeat, getYesterdayStreamer } from '../../data/streamers';
+import { STREAMERS, COUNTRIES } from '../../data/streamers';
 import { getAvatars, getAvatarUrl } from '../../data/avatars';
+import { useDiaPicks, streamerDeHoy, streamerDeAyer } from '../../lib/picks-dia';
 import { fmtNum } from '../../lib/formato';
 import { actividadCorta } from '../../lib/categorias';
 import { C } from '../../lib/colores';
 
 const MAX_ATTEMPTS = 6;
-const tieneEdad = (s) => !!(s.birth_year && s.birth_month && s.birth_day);
 const slugDe = (s) => s.display_name.toLowerCase().replace(/\s+/g, '-');
 
 function edadDe(s) {
@@ -76,6 +76,7 @@ function Resultado({ won, intentos, target, edad, onClose }) {
 
 export default function EdadlePage() {
   const [country, setCountry] = useState('ALL');
+  const diaPicks = useDiaPicks(country);
   const [target, setTarget] = useState(null);
   const [guesses, setGuesses] = useState([]);
   const [valor, setValor] = useState('');
@@ -86,14 +87,14 @@ export default function EdadlePage() {
   const [imgErr, setImgErr] = useState(false);
   const [ayer, setAyer] = useState(null);
 
-  useEffect(() => { getAvatars().then(setAvatars); }, []);
-  useEffect(() => { setAyer(getYesterdayStreamer(country, 'edadle', 97, tieneEdad)); }, [country]);
+  useEffect(() => { getAvatars(STREAMERS).then(setAvatars); }, []);
+  useEffect(() => { setAyer(streamerDeAyer(country, 'edadle')); }, [country, diaPicks]);
   useEffect(() => { setImgErr(false); }, [target?.id, avatars]);
 
   useEffect(() => {
     let saved = null;
     try { saved = localStorage.getItem(claveDelDia(country)); } catch {}
-    const nuevo = () => getDailyStreamerNoRepeat(country, 'edadle', 97, tieneEdad);
+    const nuevo = () => streamerDeHoy(country, 'edadle');
     if (saved) {
       const { guesses: g, won: w, gameOver: go, targetId } = JSON.parse(saved);
       setTarget(STREAMERS.find((s) => s.id === targetId) || nuevo());
@@ -101,7 +102,7 @@ export default function EdadlePage() {
     } else {
       setTarget(nuevo()); setGuesses([]); setWon(false); setGameOver(false); setShowModal(false); setValor('');
     }
-  }, [country]);
+  }, [country, diaPicks]);
 
   useEffect(() => {
     if (!target) return;

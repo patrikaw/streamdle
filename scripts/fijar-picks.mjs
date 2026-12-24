@@ -9,6 +9,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { crearCalculo } from '../lib/picks-calculo.mjs';
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ARCHIVO = path.join(RAIZ, 'data', 'picks-fijos.json');
@@ -37,14 +38,11 @@ const JUEGOS = [
 ];
 
 const fijos = HISTORIA || !fs.existsSync(ARCHIVO) ? {} : JSON.parse(fs.readFileSync(ARCHIVO, 'utf8'));
-globalThis.__PICKS_FIJOS__ = fijos;
 
-let codigo = fs.readFileSync(path.join(RAIZ, 'data', 'streamers.js'), 'utf8');
-if (!codigo.includes("import PICKS_FIJOS from './picks-fijos.json';")) throw new Error('data/streamers.js no importa picks-fijos.json');
-codigo = codigo.replace("import PICKS_FIJOS from './picks-fijos.json';", 'const PICKS_FIJOS = globalThis.__PICKS_FIJOS__ || {};') + '\nexport { _computeDayPicks as __calc };\n';
 const tmp = path.join(os.tmpdir(), `streamers-picks-${Date.now()}.mjs`);
-fs.writeFileSync(tmp, codigo);
+fs.copyFileSync(path.join(RAIZ, 'data', 'streamers.js'), tmp);
 const M = await import(pathToFileURL(tmp).href);
+const calcular = crearCalculo(M.STREAMERS, fijos);
 
 const fecha = (iso) => new Date(`${iso}T12:00:00`);
 const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -62,7 +60,7 @@ function fijar(rango) {
     salida[juego] = salida[juego] || {};
     for (const dia of rango) {
       if (salida[juego][dia]) continue;
-      const picks = M.__calc(juego, offset, filtro, fecha(dia));
+      const picks = calcular(juego, offset, filtro, fecha(dia));
       salida[juego][dia] = Object.fromEntries(Object.entries(picks).map(([c, s]) => [c, s ? s.id : null]));
       n++;
     }

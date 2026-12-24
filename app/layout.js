@@ -40,10 +40,19 @@ export const metadata = {
   },
 };
 
+// Modo de consentimiento: en el EEE, Reino Unido y Suiza nada se guarda hasta que el visitante acepta el mensaje de Google
+// (AdSense → Privacidad y mensajes, con el modo de consentimiento activado). Tiene que ejecutarse antes que cualquier etiqueta.
+const REGIONES_CONSENTIMIENTO = ['AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HU', 'IS', 'IE', 'IT', 'LV', 'LI', 'LT', 'LU', 'MT', 'NL', 'NO', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE', 'GB', 'CH'];
+const permisos = (v) => ({ ad_storage: v, ad_user_data: v, ad_personalization: v, analytics_storage: v });
+const CONSENTIMIENTO = `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
+gtag('consent','default',${JSON.stringify({ ...permisos('denied'), region: REGIONES_CONSENTIMIENTO, wait_for_update: 500 })});
+gtag('consent','default',${JSON.stringify(permisos('granted'))});`;
+
 export default function RootLayout({ children }) {
   return (
     <html lang="es" className={inter.variable}>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: CONSENTIMIENTO }} />
         <link rel="preconnect" href="https://pagead2.googlesyndication.com" crossOrigin="anonymous" />
         <Script
           src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9797476509112947"
@@ -56,8 +65,6 @@ export default function RootLayout({ children }) {
         />
         <Script id="google-analytics" strategy="lazyOnload">
           {`
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
             gtag('js', new Date());
             gtag('config', 'G-MDVFG17P7S');
           `}

@@ -105,7 +105,7 @@ export async function generateMetadata({ params }) {
       description: ogDescription,
       url: `https://streamdle.net/${slug}`,
       siteName: 'Streamdle',
-      images: [{ url: 'https://streamdle.net/og-image.jpg', width: 1200, height: 630 }],
+      images: [{ url: `https://streamdle.net/api/og/${slug}`, width: 1200, height: 630, alt: s.display_name }],
       locale: 'es_ES',
       type: 'profile',
     },
@@ -113,7 +113,7 @@ export async function generateMetadata({ params }) {
       card: 'summary_large_image',
       title: ogTitle,
       description: ogDescription,
-      images: ['https://streamdle.net/og-image.jpg'],
+      images: [`https://streamdle.net/api/og/${slug}`],
     },
     alternates: {
       canonical: `https://streamdle.net/${slug}`,

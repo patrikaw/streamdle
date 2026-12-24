@@ -2,8 +2,9 @@
 
 import Link from 'next/link';
 import { useState, useEffect, useRef } from 'react';
-import { STREAMERS, COUNTRIES, searchStreamers, getDailyStreamerNoRepeat, getYesterdayStreamer } from '../../data/streamers';
+import { STREAMERS, COUNTRIES, searchStreamers } from '../../data/streamers';
 import { getAvatars, getAvatarUrl } from '../../data/avatars';
+import { useDiaPicks, streamerDeHoy, streamerDeAyer } from '../../lib/picks-dia';
 import { fmtNum } from '../../lib/formato';
 import { C } from '../../lib/colores';
 import { plural } from '../../lib/plural';
@@ -284,6 +285,7 @@ function ShareModal({ won, attempts, target, avatars, country, onClose, onOtherG
 
 export default function ClassicPage() {
   const [country, setCountry] = useState('ALL');
+  const diaPicks = useDiaPicks(country);
   const [target, setTarget] = useState(null);
   const [guesses, setGuesses] = useState([]);
   const [query, setQuery] = useState('');
@@ -297,8 +299,8 @@ export default function ClassicPage() {
   const [showSwipeHint, setShowSwipeHint] = useState(false);
   const inputRef = useRef(null);
 
-  useEffect(() => { getAvatars().then(data => setAvatars(data)); }, []);
-  useEffect(() => { const yday = getYesterdayStreamer(country,'classic',0); setYesterday(yday); }, [country]);
+  useEffect(() => { getAvatars(STREAMERS).then(data => setAvatars(data)); }, []);
+  useEffect(() => { const yday = streamerDeAyer(country, 'classic'); setYesterday(yday); }, [country, diaPicks]);
 
   const getTodayKey = (c) => { const d = new Date(); return `classic_${c}_${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
 
@@ -308,14 +310,14 @@ export default function ClassicPage() {
     if (saved) {
       const { guesses:g,won:w,gameOver:go,targetId } = JSON.parse(saved);
       const savedTarget = STREAMERS.find(s => s.id === targetId);
-      if (savedTarget) setTarget(savedTarget); else setTarget(getDailyStreamerNoRepeat(country,'classic',0));
+      if (savedTarget) setTarget(savedTarget); else setTarget(streamerDeHoy(country, 'classic'));
       setGuesses(g.map(id => STREAMERS.find(s => s.id === id)).filter(Boolean));
       setAlreadyGuessed(g); setWon(w); setGameOver(go);
     } else {
-      setTarget(getDailyStreamerNoRepeat(country,'classic',0));
+      setTarget(streamerDeHoy(country, 'classic'));
       setGuesses([]); setWon(false); setGameOver(false); setShowModal(false); setAlreadyGuessed([]); setQuery('');
     }
-  }, [country]);
+  }, [country, diaPicks]);
 
   useEffect(() => {
     if (!target || guesses.length === 0) return;

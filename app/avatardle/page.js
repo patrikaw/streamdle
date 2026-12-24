@@ -2,8 +2,9 @@
 
 import Link from 'next/link';
 import { useState, useEffect, useRef } from 'react';
-import { STREAMERS, COUNTRIES, searchStreamers, getDailyStreamerNoRepeat, getYesterdayStreamer } from '../../data/streamers';
+import { STREAMERS, COUNTRIES, searchStreamers } from '../../data/streamers';
 import { getAvatars, getAvatarUrl } from '../../data/avatars';
+import { useDiaPicks, streamerDeHoy, streamerDeAyer } from '../../lib/picks-dia';
 import { fmtNum } from '../../lib/formato';
 import { C } from '../../lib/colores';
 
@@ -81,6 +82,7 @@ function ShareModal({ won, attempts, target, avatars, country, onClose, onOtherG
 
 export default function AvatardlePage() {
   const [country,setCountry]=useState('ALL');
+  const diaPicks = useDiaPicks(country);
   const [target,setTarget]=useState(null);
   const [guesses,setGuesses]=useState([]);
   const [query,setQuery]=useState('');
@@ -95,8 +97,8 @@ export default function AvatardlePage() {
   const [mainImgErr,setMainImgErr]=useState(false);
   const inputRef=useRef(null);
 
-  useEffect(()=>{getAvatars().then(data=>setAvatars(data));},[]);
-  useEffect(()=>{setYesterday(getYesterdayStreamer(country,'avatardle',17));},[country]);
+  useEffect(()=>{getAvatars(STREAMERS).then(data=>setAvatars(data));},[]);
+  useEffect(()=>{setYesterday(streamerDeAyer(country, 'avatardle'));},[country, diaPicks]);
   useEffect(()=>{setMainImgErr(false);},[target?.id,avatars]);
 
   useEffect(()=>{
@@ -104,14 +106,14 @@ export default function AvatardlePage() {
     if(saved){
       const {guesses:g,won:w,gameOver:go,pixelLevel:pl,targetId}=JSON.parse(saved);
       const st=STREAMERS.find(s=>s.id===targetId);
-      if(st)setTarget(st); else setTarget(getDailyStreamerNoRepeat(country,'avatardle',17));
+      if(st)setTarget(st); else setTarget(streamerDeHoy(country, 'avatardle'));
       setGuesses(g.map(id=>STREAMERS.find(s=>s.id===id)).filter(Boolean));
       setAlreadyGuessed(g); setWon(w); setGameOver(go); setCurrentPixelLevel(pl||0);
     } else {
-      setTarget(getDailyStreamerNoRepeat(country,'avatardle',17));
+      setTarget(streamerDeHoy(country, 'avatardle'));
       setGuesses([]); setWon(false); setGameOver(false); setShowModal(false); setAlreadyGuessed([]); setCurrentPixelLevel(0); setQuery('');
     }
-  },[country]);
+  },[country, diaPicks]);
 
   useEffect(()=>{
     if(!target||guesses.length===0)return;

@@ -1,16 +1,15 @@
-import { STREAMERS } from './streamers';
-
 // ── Cache en memoria (dura mientras la pestaña está abierta) ──────────────────
 let memoryCache = null;
 let memoryCacheTime = 0;
+let completo = false; // false si en memoria solo están los avatares de una lista parcial
 const MEMORY_TTL  = 1000 * 60 * 60;      // 1 hora en memoria
 const STORAGE_TTL = 1000 * 60 * 60 * 24; // 24 horas en localStorage
 const STORAGE_KEY      = 'streamdle_avatars_v2'; // v2 limpia caché viejo corrupto
 const STORAGE_TIME_KEY = 'streamdle_avatars_v2_time';
 
-export async function getAvatars() {
+export async function getAvatars(streamers) {
   // 1. Caché en memoria — más rápido, sin parsear JSON
-  if (memoryCache && Date.now() - memoryCacheTime < MEMORY_TTL) {
+  if (completo && memoryCache && Date.now() - memoryCacheTime < MEMORY_TTL) {
     return memoryCache;
   }
 
@@ -27,6 +26,7 @@ export async function getAvatars() {
           // Validar que tiene estructura esperada (más de 10 streamers)
           if (parsed && typeof parsed === 'object' && Object.keys(parsed).length > 10) {
             memoryCache     = parsed;
+            completo = true;
             memoryCacheTime = parseInt(savedTime, 10);
             return memoryCache;
           }
@@ -42,12 +42,31 @@ export async function getAvatars() {
   }
 
   // 3. Fetch a la API
-  return fetchAndCache();
+  return fetchAndCache(streamers);
 }
 
-async function fetchAndCache() {
+// Avatares actuales de quienes solo tienen Kick (los de KICK_AVATARS son un respaldo y vencen cuando cambian la foto).
+async function avataresKick(streamers) {
+  const canales = streamers.filter(s => !s.twitch?.trim() && s.kick?.trim()).map(s => s.kick.trim().toLowerCase());
+  if (!canales.length) return {};
   try {
-    const twitchLogins = STREAMERS
+    const res = await fetch(`/api/kick-live?users=${canales.join(',')}`);
+    if (!res.ok) return {};
+    const d = await res.json();
+    return Object.fromEntries(canales.filter(c => d[c]?.avatar).map(c => [`__kick__${c}`, { avatar: d[c].avatar }]));
+  } catch { return {}; }
+}
+
+// Solo los avatares de esta lista, para páginas que muestran pocos streamers.
+export async function getAvatarsDe(streamers) {
+  const logins = streamers.map(s => (s.twitch || '').trim().toLowerCase()).filter(Boolean);
+  const [twitch, kick] = await Promise.all([getAvatarsForLogins(logins), avataresKick(streamers)]);
+  return { ...twitch, ...kick };
+}
+
+async function fetchAndCache(streamers) {
+  try {
+    const twitchLogins = streamers
       .filter(s => s.twitch && s.twitch.trim())
       .map(s => s.twitch.trim());
 
@@ -67,24 +86,10 @@ async function fetchAndCache() {
       return memoryCache || {};
     }
 
-    // Fetch avatars for kick-only streamers (no Twitch account)
-    const kickOnly = STREAMERS.filter(s => !s.twitch?.trim() && s.kick?.trim());
-    if (kickOnly.length > 0) {
-      try {
-        const kickLogins = kickOnly.map(s => s.kick.trim()).join(',');
-        const kickRes = await fetch(`/api/kick-live?users=${kickLogins}`);
-        if (kickRes.ok) {
-          const kickData = await kickRes.json();
-          kickOnly.forEach(s => {
-            const key = s.kick.trim().toLowerCase();
-            const av = kickData[s.kick.trim()]?.avatar || kickData[key]?.avatar;
-            if (av) data[`__kick__${key}`] = { avatar: av };
-          });
-        }
-      } catch {}
-    }
+    Object.assign(data, await avataresKick(streamers));
 
     memoryCache     = data;
+    completo = true;
     memoryCacheTime = Date.now();
 
     if (typeof window !== 'undefined') {
@@ -129,6 +134,7 @@ export async function getAvatarsForLogins(logins) {
         const parsed = JSON.parse(saved);
         if (parsed && typeof parsed === 'object' && Object.keys(parsed).length > 10) {
           memoryCache = parsed;
+          completo = true;
           memoryCacheTime = parseInt(savedTime, 10);
         }
       }

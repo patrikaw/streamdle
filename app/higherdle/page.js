@@ -159,7 +159,7 @@ function HigherdleInner() {
 
   const label = mode === 'followers' ? 'Seguidores' : mode === 'hours' ? 'Horas en Stream' : 'Peak Viewers';
 
-  useEffect(() => { getAvatars().then(data => setAvatars(data)); }, []);
+  useEffect(() => { getAvatars(STREAMERS).then(data => setAvatars(data)); }, []);
 
   const getValue = useCallback((streamer) => {
     if (mode === 'followers') return streamer.total_followers;
