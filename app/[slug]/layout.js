@@ -11,12 +11,17 @@ function findStreamer(slug) {
 
 const fmt = (n) => fmtNum(n, '0');
 
+// Solo se usa el femenino en fichas con genero:"F" confirmado en los datos.
+const femenino = (adj) => (adj === 'español' ? 'española' : adj === 'francés' ? 'francesa' : adj.replace(/o$/, 'a'));
+const adjDe = (s) => (s.genero === 'F' ? femenino(countryAdj(s.country)) : countryAdj(s.country));
+const unStreamer = (s) => (s.genero === 'F' ? 'una streamer' : 'un streamer');
+
 function countryAdj(code) {
   const map = {
     ES: 'español', AR: 'argentino', MX: 'mexicano', PE: 'peruano',
     CO: 'colombiano', CL: 'chileno', VE: 'venezolano', UY: 'uruguayo',
     SV: 'salvadoreño', PR: 'puertorriqueño', GT: 'guatemalteco',
-    DO: 'dominicano', FR: 'francés', NO: 'noruego',
+    DO: 'dominicano', CU: 'cubano', FR: 'francés', NO: 'noruego',
   };
   return map[code] || 'hispanohablante';
 }
@@ -26,7 +31,7 @@ function countryFull(code) {
     ES: 'Spain', AR: 'Argentina', MX: 'Mexico', PE: 'Peru',
     CO: 'Colombia', CL: 'Chile', VE: 'Venezuela', UY: 'Uruguay',
     SV: 'El Salvador', PR: 'Puerto Rico', GT: 'Guatemala',
-    DO: 'Dominican Republic', FR: 'France', NO: 'Norway',
+    DO: 'Dominican Republic', CU: 'Cuba', FR: 'France', NO: 'Norway',
   };
   return map[code] || code;
 }
@@ -59,14 +64,14 @@ export async function generateMetadata({ params }) {
   const actual = (t) => (typeof t !== 'string' ? t : t
     .replace(/\d+(?:[.,]\d+)?\s?[MK]\b(?=\s+(?:seguidores|fans))/g, fmt(s.total_followers))
     .replace(/\d+(?:[.,]\d+)?\s?[MK]\b(?=\s+(?:espectadores|de pico))/g, (m) => (s.peak_viewers ? fmt(s.peak_viewers) : m)));
-  const adj = countryAdj(s.country);
+  const adj = adjDe(s);
 
   const ed = edadDe(s);
   const titleBase = actual(seo?.title) ?? `${s.display_name} — Streamer ${adj} | Streamdle`;
   const title = ed ? `${s.display_name}: edad, fecha de nacimiento y datos | Streamdle` : titleBase;
   const description = ed
     ? `${s.display_name} tiene ${ed.edad} años (nació el ${ed.fecha}). Streamer ${adj} con ${fmt(s.total_followers)} seguidores. Stats, trivia y clip más visto.`
-    : (actual(seo?.description) ?? `${s.display_name} es un streamer ${adj} con ${fmt(s.total_followers)} seguidores${s.peak_viewers ? ` y un peak de ${fmt(s.peak_viewers)} espectadores` : ''}. Trivia, stats y clip más visto.`);
+    : (actual(seo?.description) ?? `${s.display_name} es ${unStreamer(s)} ${adj} con ${fmt(s.total_followers)} seguidores${s.peak_viewers ? ` y un peak de ${fmt(s.peak_viewers)} espectadores` : ''}. Trivia, stats y clip más visto.`);
   const ogTitle = actual(seo?.openGraphTitle) ?? title;
   const ogDescription = actual(seo?.openGraphDescription) ?? description;
 
@@ -124,8 +129,8 @@ export default async function Layout({ children, params }) {
   // Sin streamer → 404 real (antes devolvía 200 con un mensaje)
   if (!s) notFound();
 
-  const adj = countryAdj(s.country);
-  const description = `${s.display_name}${s.real_name ? ` (${s.real_name})` : ''} es un streamer ${adj} con ${fmt(s.total_followers)} seguidores.`;
+  const adj = adjDe(s);
+  const description = `${s.display_name}${s.real_name ? ` (${s.real_name})` : ''} es ${unStreamer(s)} ${adj} con ${fmt(s.total_followers)} seguidores.`;
 
   // Construir sameAs con todas las redes disponibles
   const sameAs = [

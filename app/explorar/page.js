@@ -3,6 +3,8 @@ import { STREAMERS } from '../../data/streamers';
 import { getCategoriesWithMinStreamers } from '../../lib/categories';
 import { C } from '../../lib/colores';
 import { EnVivoAhora } from '../components/Vivos';
+import { CumpleHoy } from '../components/Cumple';
+import { LISTAS_NAV } from '../../lib/listas';
 
 export const metadata = {
   title: 'Explorar — Streamers, Juegos, Comunidades y más | Streamdle',
@@ -137,6 +139,8 @@ export default function ExplorarPage() {
         </p>
       </div>
 
+      <CumpleHoy />
+
       {/* Grid */}
       <main style={{ maxWidth: 960, margin: '0 auto', padding: '0 16px 80px' }}>
         <EnVivoAhora titulo="🔴 Streamers en vivo ahora" />
@@ -232,6 +236,7 @@ export default function ExplorarPage() {
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             {[
               { href: '/tendencias', label: '🔥 Tendencias' },
+              ...LISTAS_NAV,
               { href: '/streamers/signo', label: '♈ Por signo' },
               { href: '/streamers/generacion', label: '👥 Por generación' },
               { href: '/streamers/nacimiento', label: '🎂 Por año de nacimiento' },

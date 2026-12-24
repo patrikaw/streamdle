@@ -8,6 +8,8 @@ import { getAvatarsForLogins, getAvatarUrl } from '../../data/avatars';
 import { fmtNum } from '../../lib/formato';
 import { C } from '../../lib/colores';
 import { VivoLinea, EnVivoAhora, useVivos } from '../components/Vivos';
+import { CumpleHoy } from '../components/Cumple';
+import { LISTAS_NAV } from '../../lib/listas';
 import Anuncio, { SLOTS } from '../components/Anuncio';
 
 // ── helpers ───────────────────────────────────────────────────────────────────
@@ -417,6 +419,7 @@ export default function StreamersIndex({
         ))}
       </div>
 
+      <CumpleHoy />
       <main style={{ maxWidth: 1100, margin: '0 auto', padding: '20px 16px 64px' }}>
 
         {/* HERO */}
@@ -499,6 +502,7 @@ export default function StreamersIndex({
           <span style={{ fontSize: 12, color: 'var(--color-text-secondary)' }}>Explorá por:</span>
           {[
             { href: '/tendencias',              label: '🔥 Tendencias' },
+            ...LISTAS_NAV,
             { href: '/streamers/signo',        label: '♈ Signo' },
             { href: '/streamers/generacion',   label: '👥 Generación' },
             { href: '/streamers/nacimiento',   label: '🎂 Año de nacimiento' },

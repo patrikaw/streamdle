@@ -2,6 +2,7 @@ import { STREAMERS } from '../data/streamers';
 import { getCategoriesWithMinStreamers } from '../lib/categories';
 import seoOverrides from '../data/seo-overrides.json';
 import { TIPOS, gruposDe } from '../lib/agrupaciones';
+import { LISTAS_NAV } from '../lib/listas';
 import { REGIONES, tendenciasDe, periodosArchivo } from '../lib/tendencias';
 import { COMUNIDADES, esIndexable } from '../lib/comunidades';
 import contenido from '../data/contenido.json';
@@ -44,6 +45,8 @@ export default function sitemap() {
     { url: `${baseUrl}/streamers/chile`,       lastModified: today, changeFrequency: 'weekly', priority: 0.6 },
     { url: `${baseUrl}/streamers/peru`,        lastModified: today, changeFrequency: 'weekly', priority: 0.6 },
   ];
+
+  const listas = LISTAS_NAV.map((l) => ({ url: `${baseUrl}${l.href}`, lastModified: today, changeFrequency: 'weekly', priority: 0.8 }));
 
   const agrupaciones = Object.values(TIPOS).flatMap((t) => [
     { url: `${baseUrl}/streamers/${t.ruta}`, lastModified: today, changeFrequency: 'monthly', priority: 0.7 },
@@ -111,6 +114,7 @@ export default function sitemap() {
   return [
     ...static_pages,
     ...streamers_index,
+    ...listas,
     ...agrupaciones,
     ...tendencias,
     ...archivo_index,

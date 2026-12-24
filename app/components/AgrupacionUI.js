@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import AvatarImg from './AvatarImg';
+import { CumpleHoy } from './Cumple';
 import { VivoLinea } from './Vivos';
 import { getAvatarUrl } from '../../data/avatars';
 import { fetchTwitchAvatars } from '../../lib/twitch-server';
@@ -24,6 +25,7 @@ export function Shell({ crumbs, children, seccion = 'ranking' }) {
         .agr-crumb:hover { color: #fff !important; }
       `}</style>
 
+      <CumpleHoy />
       <nav aria-label="breadcrumb" style={{ maxWidth: 1100, margin: '0 auto', padding: '12px 16px 0', display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: 'var(--color-text-secondary)', flexWrap: 'wrap' }}>
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, marginRight: 6, padding: '2px 9px', borderRadius: 'var(--radius-pill)', fontWeight: 700, color: '#fff', background: 'color-mix(in srgb, var(--acento) 28%, transparent)', border: '1px solid color-mix(in srgb, var(--acento) 60%, transparent)' }}>{sec.emoji} {sec.nombre}</span>
         {crumbs.map((c, i) => (

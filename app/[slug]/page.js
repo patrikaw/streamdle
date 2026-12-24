@@ -8,7 +8,7 @@ import { getAvatars, getAvatarUrl } from '../../data/avatars';
 import { enlacesDeFicha } from '../../lib/agrupaciones';
 import { badgesDe } from '../../lib/tendencias';
 import { hitoDe } from '../../lib/extras-ficha';
-import { CumpleChip } from '../components/Cumple';
+import { CumpleChip, AniversarioChip } from '../components/Cumple';
 import VivoAhora from '../components/VivoAhora';
 import PanelInferior from '../components/PanelInferior';
 import Anuncio, { SLOTS } from '../components/Anuncio';
@@ -428,6 +428,7 @@ export default function StreamerPage() {
   const enlaces=enlacesDeFicha(streamer);
   const badges=badgesDe(streamer);
   const hito=hitoDe(streamer);
+  const plataformas=[streamer.twitch&&'Twitch',streamer.kick&&'Kick'].filter(Boolean).join(' y ');
   const extraData=[
     streamer.real_name&&{label:'Nombre real',value:streamer.real_name},
     age&&{label:'Edad',value:`${age} años`},
@@ -435,6 +436,9 @@ export default function StreamerPage() {
     streamer.zodiac&&{label:'Signo',value:streamer.zodiac,href:enlaces.signo},
     streamer.generation&&{label:'Generación',value:streamer.generation,href:enlaces.generacion},
     streamer.personality&&{label:'Personalidad',value:streamer.personality,href:enlaces.personalidad},
+    {label:'País',value:countryName(streamer.country),href:cSlug?`/streamers/${cSlug}`:null},
+    plataformas&&{label:'Transmite en',value:plataformas},
+    streamer.created_at?.trim()&&{label:'Canal de Twitch',value:`desde el ${new Date(streamer.created_at).toLocaleDateString('es-AR',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})}`},
   ].filter(Boolean);
 
   return (
@@ -502,6 +506,7 @@ export default function StreamerPage() {
                       {debut&&<span className="solo-desktop" title="Año en que se creó su canal de Twitch" style={{fontSize:11,fontWeight:600,padding:'3px 10px',borderRadius:'var(--radius-pill)',background:'var(--bg-card)',color:'var(--color-text-secondary)',border:'1px solid var(--color-border)'}}>📅 En Twitch desde {debut}</span>}
                       {hito&&<span title={hito.title} style={{fontSize:11,fontWeight:700,padding:'3px 10px',borderRadius:'var(--radius-pill)',background:'color-mix(in srgb, var(--color-warn) 18%, transparent)',color:'#fff',border:'1px solid color-mix(in srgb, var(--color-warn) 50%, transparent)'}}>{hito.texto}</span>}
                       {streamer.birth_month&&streamer.birth_day&&<CumpleChip dia={Number(streamer.birth_day)} mes={Number(streamer.birth_month)} anio={streamer.birth_year?Number(streamer.birth_year):null}/>}
+                      {streamer.created_at?.trim()&&<AniversarioChip creado={streamer.created_at}/>}
                     </div>
 
                     {badges.length>0&&<div className="solo-desktop" style={{display:'flex',gap:6,flexWrap:'wrap',marginTop:7}}>{badges.map(b=><a key={b.texto} href={b.href} title={b.title} style={{fontSize:11,fontWeight:700,padding:'3px 10px',borderRadius:'var(--radius-pill)',background:'rgba(74,222,128,0.12)',color:C.okLight,border:'1px solid rgba(74,222,128,0.35)',textDecoration:'none'}}>{b.texto} <span aria-hidden="true" style={{fontSize:10,opacity:0.8}}>↗</span></a>)}</div>}
@@ -651,7 +656,7 @@ export default function StreamerPage() {
               {streamer.bio?.trim()
                 ? <p style={{fontSize:13,color:'var(--color-text-secondary)',lineHeight:1.7,margin:0}}>{streamer.bio}</p>
                 : <p style={{fontSize:13,color:'var(--color-text-secondary)',lineHeight:1.7,margin:0}}>
-                    {streamer.display_name} es un streamer de {countryName(streamer.country)}{streamer.real_name?`, cuyo nombre real es ${streamer.real_name}`:''}
+                    {streamer.display_name} es {streamer.genero==='F'?'una':'un'} streamer de {countryName(streamer.country)}{streamer.real_name?`, cuyo nombre real es ${streamer.real_name}`:''}
                     {age?` (${age} años)`:''}.{debut?` Activo en Twitch desde ${debut},`:''} acumula {fmtFull(streamer.total_followers)} seguidores y {fmtFull(streamer.total_hours)} horas de transmisión.
                     {streamer.top_category?` Su contenido principal es ${streamer.top_category}`:''}
                     {streamer.second_category&&streamer.second_category!=='(No tiene)'?` y ${streamer.second_category}`:''}.
